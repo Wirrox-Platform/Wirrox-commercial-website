@@ -43,6 +43,8 @@ export function RequestAccessTrigger({ children, className = "", onClick, ...pro
     <button
       type="button"
       className={className}
+      disabled={import.meta.env.SSR}
+      title={import.meta.env.SSR ? "Enable JavaScript to request access." : undefined}
       onClick={handleClick}
       data-platform-environment={destination.environment}
       data-access-mode={destination.accessMode}

@@ -9,7 +9,7 @@ import { platformDestination } from "../../lib/platform-destination";
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
+  const [dark, setDark] = useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("dark"));
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -92,18 +92,29 @@ export default function Navbar() {
                   {link.label}
                 </Link>
               ) : (
-                <button key={link.id} onClick={() => scrollTo(link.id)} className={linkClass}>
+                <a key={link.id} href={'/#' + link.id} onClick={event => { event.preventDefault(); scrollTo(link.id); }} className={linkClass}>
                   {link.label}
-                </button>
+                </a>
               )
             )}
           </div>
 
+          {import.meta.env.SSR && (
+            <details className="relative lg:hidden">
+              <summary className="cursor-pointer text-sm">Menu</summary>
+              <div aria-label="Site pages" className="absolute right-0 top-full grid gap-4 rounded border border-rule bg-card p-4">
+                {navLinks.map(link => <a key={link.label} href={link.href || '/#' + link.id}>{link.label}</a>)}
+                <a href={platformDestination.loginUrl}>Login</a>
+              </div>
+            </details>
+          )}
+
           {/* CTA */}
           <div className="flex shrink-0 items-center gap-2 xl:gap-3">
             <button
+              hidden={import.meta.env.SSR}
               onClick={toggleDark}
-              className="w-8 h-8 rounded-md flex items-center justify-center text-muted-foreground hover:text-ink hover:bg-card transition-colors duration-300"
+              className="w-8 h-8 rounded-md flex [&[hidden]]:hidden items-center justify-center text-muted-foreground hover:text-ink hover:bg-card transition-colors duration-300"
               aria-label="Toggle dark mode"
             >
               {dark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
@@ -123,8 +134,9 @@ export default function Navbar() {
             </RequestAccessTrigger>
 
             <button
+              hidden={import.meta.env.SSR}
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="lg:hidden flex flex-col gap-[5px] rounded-md p-2"
+              className="lg:hidden flex [&[hidden]]:hidden flex-col gap-[5px] rounded-md p-2"
               aria-label="Toggle menu"
               aria-expanded={mobileOpen}
             >
