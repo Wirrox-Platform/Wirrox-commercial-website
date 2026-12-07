@@ -50,14 +50,14 @@ npm run build
 
 Then drag and drop the `dist/` folder into Cloudflare Pages → Upload assets.
 
-### SPA Routing
+### Published pages
 
-The `public/_redirects` file is already configured:
-```
-/* /index.html 200
-```
-
-This ensures all routes (e.g. `/capabilities`, `/security`) are correctly handled by the React router on Cloudflare Pages.
+The build renders the existing React pages to static HTML, including the legal
+and partner pages, and generates `dist/sitemap.xml`. Cloudflare Pages serves
+the HTML at clean URLs and uses `dist/404.html` for unknown pages. React takes
+over for interactive navigation and forms when JavaScript loads. Partner API
+routing is separate. When adding a public route, include it in
+`src/lib/site-pages.js` so the build renders it.
 
 ## Environment Variables
 

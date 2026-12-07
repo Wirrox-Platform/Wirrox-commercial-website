@@ -7,7 +7,7 @@ import usePartnerConfig from '../hooks/use-partner-config';
 
 export default function PartnerVerify() {
   const config=usePartnerConfig();
-  const [verificationToken]=useState(()=>new URLSearchParams(window.location.hash.slice(1)).get('token')||'');
+  const [verificationToken]=useState(()=>typeof window === 'undefined' ? '' : new URLSearchParams(window.location.hash.slice(1)).get('token') || '');
   const [challengeToken,setChallengeToken]=useState('');
   const [state,setState]=useState('ready');
   const [message,setMessage]=useState('');
@@ -26,7 +26,7 @@ export default function PartnerVerify() {
     <p className="font-mono uppercase text-[10px] tracking-[0.2em] text-bronze mb-5">WIRROX Partner Program</p>
     <PartnerProgress current={state==='verified'?2:1} />
     <h1 className="text-3xl font-semibold tracking-tight mb-5">{state==='verified'?'Application pending review':'Verify your email'}</h1>
-    <p role="status" className="text-muted-foreground leading-relaxed mb-7">{message || (valid?'Confirm below to send your application to the partner team for review.':'This link is missing or invalid. Open the complete link in your verification email.')}</p>
+    <p role="status" className="text-muted-foreground leading-relaxed mb-7">{message || (import.meta.env.SSR ? 'Open the link in your verification email with JavaScript enabled to continue.' : valid?'Confirm below to send your application to the partner team for review.':'This link is missing or invalid. Open the complete link in your verification email.')}</p>
     {state==='verified' && <p className="text-sm text-muted-foreground">The partner team reviews your application before sending a portal invitation.</p>}
     {state!=='verified' && valid && <>{config.siteKey && <p className="text-sm text-muted-foreground mb-2">Cloudflare checks this form for automated submissions.</p>}<PartnerChallenge siteKey={config.siteKey} action="verify" onToken={setChallengeToken} resetKey={reset} /><button onClick={verify} disabled={!config.available||state==='sending'||Boolean(config.siteKey&&!challengeToken)} className="w-full rounded-md bg-ink text-canvas py-3.5 mt-5 text-sm disabled:opacity-50">{state==='sending'?'Verifying…':'Verify email'}</button></>}
     {!config.loading && !config.available && valid && <p className="text-sm text-muted-foreground mt-4">Verification is not available on this site yet.</p>}

@@ -8,8 +8,8 @@ import {codeFromSearch,introduction,introductionAttemptId,clearIntroductionAttem
 const inputClass='w-full border border-rule rounded-md bg-canvas px-3.5 py-3 mt-2 text-sm';
 export default function PartnerIntroduction(){
   const config=usePartnerConfig();
-  const [id]=useState(()=>introductionAttemptId());
-  const [initialCode]=useState(()=>codeFromSearch(window.location.search));
+  const [id]=useState(()=>typeof window === 'undefined' ? '' : introductionAttemptId());
+  const [initialCode]=useState(()=>typeof window === 'undefined' ? '' : codeFromSearch(window.location.search));
   const [token,setToken]=useState('');const [reset,setReset]=useState(0);
   const [state,setState]=useState('form');const [message,setMessage]=useState('');
   const confirmation=useRef(null);
@@ -32,6 +32,7 @@ export default function PartnerIntroduction(){
     <div className="border border-rule rounded-lg bg-card shadow-panel p-6 lg:p-9">
     {message&&<p ref={confirmation} tabIndex={-1} role={state==='confirmed'?'status':'alert'} className="text-sm mb-6">{message}</p>}
     {state!=='confirmed'&&<><p className="text-xs text-muted-foreground mb-6">An introduction does not open a customer account. Customer onboarding and approval happen separately.</p>
+    {import.meta.env.SSR && <p className="text-sm text-muted-foreground mb-6">Enable JavaScript to submit a business introduction.</p>}
     {!config.loading&&!config.introductionAvailable&&<p role="status" className="text-sm text-muted-foreground mb-6">Business introductions are not open here yet.</p>}
     <form onSubmit={submit}><fieldset disabled={!config.introductionAvailable||state==='sending'} className="grid gap-5 disabled:opacity-60">
       <label className="text-sm font-medium">Partner referral code<input className={inputClass+' font-mono'} name="referralCode" defaultValue={initialCode} minLength={36} maxLength={36} required autoComplete="off" /></label>

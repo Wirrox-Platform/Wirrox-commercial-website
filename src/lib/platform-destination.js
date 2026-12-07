@@ -60,9 +60,11 @@ export function resolvePlatformDestination({
 }
 
 export function resolveCurrentPlatformDestination() {
+  // Pages builds the main branch for the custom production domain.
+  const buildHostname = import.meta.env?.SSR && process.env.CF_PAGES_BRANCH === "main" ? "www.wirrox.com" : "";
   return resolvePlatformDestination({
     configuredEnvironment: import.meta.env?.VITE_WIRROX_APP_ENV || "auto",
-    hostname: typeof window === "undefined" ? "" : window.location.hostname,
+    hostname: typeof window === "undefined" ? buildHostname : window.location.hostname,
   });
 }
 

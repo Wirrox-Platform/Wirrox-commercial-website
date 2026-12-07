@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Navbar from '../components/wirrox/Navbar';
 import Footer from '../components/wirrox/Footer';
@@ -8,7 +8,6 @@ import PageNotFound from '../lib/PageNotFound';
 export default function Legal() {
   const { slug } = useParams();
   const doc = legalDocuments.find(d => d.slug === slug);
-  useEffect(() => { document.title = `${doc?.title || (slug ? 'Page not found' : 'Website information')} | WIRROX`; }, [doc, slug]);
   if (slug && !doc) return <PageNotFound />;
   return <div className="min-h-screen bg-canvas text-ink">
     <Navbar />

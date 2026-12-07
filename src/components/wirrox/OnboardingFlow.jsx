@@ -136,7 +136,7 @@ export default function OnboardingFlow() {
           </div>
 
           {/* Progress bar */}
-          <div style={{ marginTop: '2rem' }}>
+          {!import.meta.env.SSR && <div style={{ marginTop: '2rem' }}>
             <div style={{ height: 1, backgroundColor: D.rule, position: 'relative', overflow: 'hidden' }}>
               <motion.div
                 style={{ position: 'absolute', top: 0, left: 0, height: '100%', backgroundColor: D.bronze }}
@@ -152,10 +152,27 @@ export default function OnboardingFlow() {
                 {current + 1} / {steps.length}
               </span>
             </div>
-          </div>
+          </div>}
         </div>
 
         {/* Step list + detail card side by side */}
+        {import.meta.env.SSR ? (
+          <ol className="grid gap-6 lg:grid-cols-2">
+            {steps.map(step => (
+              <li key={step.tag}>
+                <h3 className="font-semibold">{step.tag} · {step.title}</h3>
+                <p className="mt-2 text-muted-foreground">{step.desc}</p>
+                <dl className="mt-2 text-sm">
+                  {step.details.map(detail => (
+                    <div key={detail.label} className="flex gap-2">
+                      <dt>{detail.label}</dt><dd>{detail.val}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+          </ol>
+        ) : (
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
 
           {/* Left — step timeline (below card on mobile) */}
@@ -290,7 +307,8 @@ export default function OnboardingFlow() {
             </AnimatePresence>
           </div>
 
-        </div>{/* end grid */}
+        </div>
+        )}
 
       </div>
     </section>
